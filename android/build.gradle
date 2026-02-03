@@ -1,0 +1,55 @@
+buildscript {
+    ext {
+        buildToolsVersion = "35.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 35
+        targetSdkVersion = 35
+        ndkVersion = "27.1.12297006"
+        kotlinVersion = "2.0.21"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        classpath("com.google.gms:google-services:4.4.0")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+// Apply to all subprojects to fix old support library dependencies
+subprojects {
+    configurations.all {
+        resolutionStrategy {
+            // Force use of AndroidX instead of old support library
+            force 'androidx.appcompat:appcompat:1.6.1'
+            force 'androidx.core:core:1.12.0'
+            
+            // Force a stable version of androidx.browser instead of alpha
+            force 'androidx.browser:browser:1.8.0'
+            
+            // Replace old support library references with AndroidX
+            eachDependency { DependencyResolveDetails details ->
+                def requested = details.requested
+                if (requested.group == 'com.android.support') {
+                    if (requested.name == 'appcompat-v7') {
+                        details.useTarget 'androidx.appcompat:appcompat:1.6.1'
+                    }
+                    if (requested.name == 'support-v4') {
+                        details.useTarget 'androidx.legacy:legacy-support-v4:1.0.0'
+                    }
+                    if (requested.name == 'recyclerview-v7') {
+                        details.useTarget 'androidx.recyclerview:recyclerview:1.3.2'
+                    }
+                    if (requested.name == 'cardview-v7') {
+                        details.useTarget 'androidx.cardview:cardview:1.0.0'
+                    }
+                }
+            }
+        }
+    }
+}
